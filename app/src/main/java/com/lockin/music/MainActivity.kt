@@ -32,6 +32,7 @@ import com.lockin.music.ui.PlayerScreen
 import com.lockin.music.ui.PlayerViewModel
 import com.lockin.music.ui.components.EqualizerBottomSheet
 import com.lockin.music.ui.components.LibraryBottomSheet
+import com.lockin.music.ui.components.SettingsBottomSheet
 import com.lockin.music.ui.components.UpdateDialog
 import com.lockin.music.ui.theme.LockInMusicTheme
 
@@ -63,6 +64,7 @@ class MainActivity : ComponentActivity() {
             var currentScreen by remember { mutableStateOf<AppScreen>(AppScreen.HomeAlbums) }
             var showHomeLibrary by remember { mutableStateOf(false) }
             var showHomeEq by remember { mutableStateOf(false) }
+            var showSettings by remember { mutableStateOf(false) }
 
             val permissionLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -122,20 +124,10 @@ class MainActivity : ComponentActivity() {
                                 state = state,
                                 onAlbumClick = { album -> currentScreen = AppScreen.AlbumDetail(album) },
                                 onOpenNowPlaying = { currentScreen = AppScreen.NowPlaying },
-                                onOpenLibrary = { showHomeLibrary = true },
-                                onOpenEqualizer = { showHomeEq = true },
-                                onPlayAll = {
-                                    viewModel.playAllFromStart()
-                                    currentScreen = AppScreen.NowPlaying
-                                },
-                                onShuffleAll = {
-                                    viewModel.playAllShuffled()
-                                    currentScreen = AppScreen.NowPlaying
-                                },
+                                onOpenSettings = { showSettings = true },
                                 onTogglePlayPause = { viewModel.togglePlayPause() },
                                 onRequestPermission = requestAudioPermission,
-                                onPickFile = { filePickerLauncher.launch(arrayOf("audio/*", "video/webm", "application/ogg")) },
-                                onRescan = { viewModel.refreshLibrary() }
+                                onPickFile = { filePickerLauncher.launch(arrayOf("audio/*", "video/webm", "application/ogg")) }
                             )
                         }
 
@@ -236,6 +228,22 @@ class MainActivity : ComponentActivity() {
                         onSelectPreset = { viewModel.applyEqPreset(it) },
                         onCrossfadeChange = { viewModel.setCrossfadeSeconds(it) },
                         onDismiss = { showHomeEq = false }
+                    )
+                }
+
+                if (showSettings) {
+                    SettingsBottomSheet(
+                        eqPresetName = state.eqPresetName,
+                        crossfadeSeconds = state.crossfadeSeconds,
+                        accentColor = state.accentColor,
+                        onOpenLibrary = { showHomeLibrary = true },
+                        onOpenEqualizer = { showHomeEq = true },
+                        onPickFile = {
+                            filePickerLauncher.launch(arrayOf("audio/*", "video/webm", "application/ogg"))
+                        },
+                        onRescan = { viewModel.refreshLibrary() },
+                        onCheckUpdates = { viewModel.checkForUpdates(force = true) },
+                        onDismiss = { showSettings = false }
                     )
                 }
 

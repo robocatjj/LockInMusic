@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,15 +24,10 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.Equalizer
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -65,14 +61,10 @@ fun AlbumsHomeScreen(
     state: PlayerUiState,
     onAlbumClick: (AlbumGroup) -> Unit,
     onOpenNowPlaying: () -> Unit,
-    onOpenLibrary: () -> Unit,
-    onOpenEqualizer: () -> Unit,
-    onPlayAll: () -> Unit,
-    onShuffleAll: () -> Unit,
+    onOpenSettings: () -> Unit,
     onTogglePlayPause: () -> Unit,
     onRequestPermission: () -> Unit,
-    onPickFile: () -> Unit,
-    onRescan: () -> Unit
+    onPickFile: () -> Unit
 ) {
     var showSearch by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
@@ -94,11 +86,11 @@ fun AlbumsHomeScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(260.dp)
+                .height(240.dp)
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            state.accentColor.copy(alpha = 0.18f),
+                            state.accentColor.copy(alpha = 0.16f),
                             Color.Transparent
                         )
                     )
@@ -111,111 +103,53 @@ fun AlbumsHomeScreen(
                 .statusBarsPadding()
                 .padding(horizontal = 16.dp)
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            // Poweramp-style "Альбомы" Header
+            // Clean Single-Row Header: "Альбомы" + Search + Settings
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .glassSurface(shape = CircleShape, alpha = 0.65f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Album,
-                            contentDescription = null,
-                            tint = state.accentColor,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = "Альбомы",
-                        color = Color.White,
-                        fontSize = 26.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                Text(
+                    text = "Альбомы",
+                    color = Color.White,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold
+                )
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(
                         modifier = Modifier
                             .size(38.dp)
                             .glassSurface(shape = CircleShape, alpha = 0.56f)
-                            .springClickable(onClick = onPickFile),
+                            .springClickable {
+                                showSearch = !showSearch
+                                if (!showSearch) searchQuery = ""
+                            },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.FolderOpen,
-                            contentDescription = "Open File",
-                            tint = Color.White.copy(alpha = 0.85f),
-                            modifier = Modifier.size(18.dp)
+                            imageVector = Icons.Rounded.Search,
+                            contentDescription = "Search",
+                            tint = if (showSearch) state.accentColor else Color.White,
+                            modifier = Modifier.size(19.dp)
                         )
                     }
                     Box(
                         modifier = Modifier
                             .size(38.dp)
                             .glassSurface(shape = CircleShape, alpha = 0.56f)
-                            .springClickable(onClick = onRescan),
+                            .springClickable(onClick = onOpenSettings),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Refresh,
-                            contentDescription = "Rescan",
-                            tint = Color.White.copy(alpha = 0.85f),
-                            modifier = Modifier.size(18.dp)
+                            imageVector = Icons.Rounded.Settings,
+                            contentDescription = "Settings",
+                            tint = Color.White,
+                            modifier = Modifier.size(19.dp)
                         )
                     }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Action Pill Row (Shuffle, Play, Search, Папки)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                ActionPill(
-                    icon = Icons.Rounded.Shuffle,
-                    onClick = onShuffleAll,
-                    modifier = Modifier.weight(1f)
-                )
-                ActionPill(
-                    icon = Icons.Rounded.PlayArrow,
-                    onClick = onPlayAll,
-                    modifier = Modifier.weight(1f)
-                )
-                ActionPill(
-                    icon = Icons.Rounded.Search,
-                    highlighted = showSearch,
-                    accentColor = state.accentColor,
-                    onClick = {
-                        showSearch = !showSearch
-                        if (!showSearch) searchQuery = ""
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-                Box(
-                    modifier = Modifier
-                        .weight(1.4f)
-                        .height(40.dp)
-                        .glassSurface(shape = RoundedCornerShape(20.dp), alpha = 0.56f)
-                        .springClickable(onClick = onOpenLibrary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "Папки",
-                        color = Color.White,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
                 }
             }
 
@@ -236,7 +170,7 @@ fun AlbumsHomeScreen(
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 10.dp)
+                        .padding(top = 12.dp)
                 )
             }
 
@@ -275,12 +209,12 @@ fun AlbumsHomeScreen(
                     }
                 }
             } else {
-                // 3-Column Poweramp-style Album Grid
+                // Airy 3-Column Album Grid
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(3),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
-                    contentPadding = PaddingValues(bottom = 160.dp),
+                    contentPadding = PaddingValues(bottom = 104.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
                     items(filteredAlbums, key = { it.name.lowercase() }) { album ->
@@ -325,22 +259,25 @@ fun AlbumsHomeScreen(
             }
         }
 
-        // Floating Liquid Glass Mini-Player + Bottom Nav Dock
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 10.dp)
-                .glassSurface(shape = RoundedCornerShape(26.dp), alpha = 0.78f)
-                .padding(horizontal = 12.dp, vertical = 10.dp)
-        ) {
-            state.currentTrack?.let { track ->
+        // Pure Floating Mini-Player Capsule (Zero Bottom Nav Tabs)
+        state.currentTrack?.let { track ->
+            val progress = if (state.durationMs > 0L) {
+                (state.positionMs.toFloat() / state.durationMs.toFloat()).coerceIn(0f, 1f)
+            } else 0f
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
+                    .glassSurface(shape = RoundedCornerShape(22.dp), alpha = 0.80f)
+            ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .springClickable(onClick = onOpenNowPlaying)
-                        .padding(bottom = 8.dp),
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AsyncImage(
@@ -348,8 +285,8 @@ fun AlbumsHomeScreen(
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(11.dp))
                             .background(Color(0xFF1A2133))
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -363,7 +300,7 @@ fun AlbumsHomeScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${track.artist} • ${track.album}",
+                            text = track.artist,
                             color = Color.White.copy(alpha = 0.62f),
                             fontSize = 12.sp,
                             maxLines = 1,
@@ -386,70 +323,22 @@ fun AlbumsHomeScreen(
                         )
                     }
                 }
-            }
 
-            // Bottom 4-icon navigation bar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 2.dp),
-                horizontalArrangement = Arrangement.SpaceAround,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                BottomNavIcon(Icons.Rounded.Album, "Альбомы", true, state.accentColor) {}
-                BottomNavIcon(Icons.Rounded.Equalizer, "EQ", false, state.accentColor, onOpenEqualizer)
-                BottomNavIcon(Icons.Rounded.Search, "Поиск", showSearch, state.accentColor) {
-                    showSearch = !showSearch
+                // Hairline progress bar along the bottom edge
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(2.dp)
+                        .background(Color.White.copy(alpha = 0.12f))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth(progress)
+                            .background(state.accentColor)
+                    )
                 }
-                BottomNavIcon(Icons.Rounded.Folder, "Папки", false, state.accentColor, onOpenLibrary)
             }
         }
-    }
-}
-
-@Composable
-private fun ActionPill(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    highlighted: Boolean = false,
-    accentColor: Color = Color.White,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .height(40.dp)
-            .glassSurface(shape = RoundedCornerShape(20.dp), alpha = 0.56f)
-            .springClickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (highlighted) accentColor else Color.White,
-            modifier = Modifier.size(20.dp)
-        )
-    }
-}
-
-@Composable
-private fun BottomNavIcon(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    contentDescription: String,
-    active: Boolean,
-    accentColor: Color,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .size(40.dp)
-            .springClickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = if (active) accentColor else Color.White.copy(alpha = 0.65f),
-            modifier = Modifier.size(22.dp)
-        )
     }
 }

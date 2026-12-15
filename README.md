@@ -2,9 +2,6 @@
 
 A native Android music player built with **Kotlin**, **Jetpack Compose**, and **Media3 (ExoPlayer)**, combining **Poweramp**'s tactile audio-first ergonomics with **ColorOS 17 Liquid Glass** aesthetics. Designed for local ambient collections, YouTube Opus downloads, and lossless audio.
 
-![Lock in Music Albums](docs/screenshots/albums_home.png)
-![Lock in Music Player](docs/screenshots/player_main.png)
-
 ## Features
 
 - **Liquid Glass UI (ColorOS 17 Style):** Full-bleed album artwork that melts smoothly into a deep `#070A12` canvas with dynamic `Palette` color extraction and frosted glass controls.
